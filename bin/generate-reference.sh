@@ -2,11 +2,15 @@
 DEV=../mojo.js
 PROD=./mojo.js-main
 if [ -d "$DEV" ]; then
-  echo "Generating reference documentation for $DEV (dev)."
-  npx typedoc $DEV/src/*.ts $DEV/src/**/*.ts --tsconfig $DEV/tsconfig.json --out public/reference
+  SRC=$DEV
+  echo "Generating reference documentation for $SRC (dev)."
 elif [ -d "$PROD" ]; then
-  echo "Generating reference documentation for $PROD (production)."
-  npx typedoc $PROD/src/*.ts $PROD/src/**/*.ts --tsconfig $PROD/tsconfig.json --out public/reference
-else 
+  SRC=$PROD
+  echo "Generating reference documentation for $SRC (production)."
+else
   echo "No mojo.js sources found."
+  exit 0
 fi
+
+# mojo.js is an npm workspaces monorepo, document every package
+npx typedoc --entryPointStrategy packages "$SRC"/packages/* --out public/reference
